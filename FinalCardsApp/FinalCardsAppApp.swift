@@ -2,7 +2,7 @@
 //  FinalCardsAppApp.swift
 //  FinalCardsApp
 //
-//  Created by reema  on 15/06/1447 AH.
+//  Created by reema  on 16/06/1447 AH.
 //
 
 import SwiftUI
@@ -11,7 +11,7 @@ import SwiftUI
 struct FinalCardsAppApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            StartScreen()   // أو MainScreen() أو أي View موجودة فعلاً
         }
     }
 }

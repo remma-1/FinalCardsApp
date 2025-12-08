@@ -1,86 +1,97 @@
-//
-//  AudioRecorderService.swift
-//  FinalCardsApp
-//
-//  Created by reema  on 15/06/1447 AH.
-//
 import AVFoundation
 
 final class AudioRecorderService: NSObject, AVAudioPlayerDelegate {
 
-    private var audioRecorder: AVAudioRecorder?
-    private var audioPlayer: AVAudioPlayer?
-    private var audioFilename: URL?
-    private var onPlaybackFinish: (() -> Void)?
+    private var recorder: AVAudioRecorder?
+    private var player: AVAudioPlayer?
 
-    override init() {
-        super.init()
-        setupAudioFileURL()
-    }
+    // آخر ملف تسجيل
+    private(set) var currentFileURL: URL?
 
-    private func setupAudioFileURL() {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        audioFilename = docs.appendingPathComponent("cardRecording.m4a")
-    }
+    private var playbackCompletion: (() -> Void)?
 
+    // طلب إذن الميكروفون
     func requestPermission(completion: @escaping (Bool) -> Void) {
         AVAudioSession.sharedInstance().requestRecordPermission { granted in
-            DispatchQueue.main.async { completion(granted) }
+            DispatchQueue.main.async {
+                completion(granted)
+            }
         }
     }
 
+    // بدء التسجيل
     func startRecording() throws {
-        guard let url = audioFilename else { return }
         let session = AVAudioSession.sharedInstance()
-
-        try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker])
+        try session.setCategory(.playAndRecord,
+                                mode: .default,
+                                options: [.defaultToSpeaker])
         try session.setActive(true)
 
+        let filename = UUID().uuidString + ".m4a"
+        let url = FileManager.default
+            .temporaryDirectory
+            .appendingPathComponent(filename)
+
+        currentFileURL = url
+
         let settings: [String: Any] = [
-            AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
+            AVFormatIDKey: kAudioFormatMPEG4AAC,
             AVSampleRateKey: 12000,
             AVNumberOfChannelsKey: 1,
             AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
         ]
 
-        audioRecorder = try AVAudioRecorder(url: url, settings: settings)
-        audioRecorder?.record()
+        recorder = try AVAudioRecorder(url: url, settings: settings)
+        recorder?.record()
     }
 
+    // إيقاف التسجيل
     func stopRecording() {
-        audioRecorder?.stop()
-        audioRecorder = nil
+        recorder?.stop()
+        recorder = nil
     }
 
-    func startPlayback(onFinish: @escaping () -> Void) throws {
-        guard let url = audioFilename else { return }
-        let session = AVAudioSession.sharedInstance()
+    // تشغيل التسجيل
+    func startPlayback(completion: @escaping () -> Void) throws {
+        guard let url = currentFileURL else {
+            print("❌ لا يوجد ملف صوت لتشغيله")
+            return
+        }
 
-        try session.setCategory(.playback, mode: .default, options: [.defaultToSpeaker])
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playback,
+                                mode: .default,
+                                options: [.defaultToSpeaker])
         try session.setActive(true)
 
-        audioPlayer = try AVAudioPlayer(contentsOf: url)
-        audioPlayer?.delegate = self
-        audioPlayer?.prepareToPlay()
-        audioPlayer?.play()
-
-        onPlaybackFinish = onFinish
+        player = try AVAudioPlayer(contentsOf: url)
+        player?.delegate = self
+        player?.prepareToPlay()
+        playbackCompletion = completion
+        player?.play()
     }
 
     func stopPlayback() {
-        audioPlayer?.stop()
-        audioPlayer = nil
+        player?.stop()
+        player = nil
+        playbackCompletion = nil
     }
 
     func deleteRecording() {
         stopRecording()
         stopPlayback()
-        if let url = audioFilename {
+        if let url = currentFileURL {
             try? FileManager.default.removeItem(at: url)
         }
+        currentFileURL = nil
     }
 
+    // MARK: - AVAudioPlayerDelegate
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-        DispatchQueue.main.async { self.onPlaybackFinish?() }
+        let completion = playbackCompletion
+        playbackCompletion = nil
+        DispatchQueue.main.async {
+            completion?()
+        }
     }
 }

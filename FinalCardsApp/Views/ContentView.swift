@@ -73,10 +73,6 @@ struct ContentView: View {
                         withAnimation(.spring()) {
                             showAddCard = false
                         }
-                    },
-                    onSaveCard: { newCard in
-                        // هنا تنضاف البطاقة فعليًا لليستة
-                        cardsVM.addCard(newCard)
                     }
                 )
                 .frame(width: 750, height: 560)

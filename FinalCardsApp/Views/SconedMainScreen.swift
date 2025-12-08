@@ -1,46 +1,53 @@
+//
+//  SconedMainScreen.swift
+//  accApps
+//
+//  Created by Jana Abdulaziz Malibari on 02/12/2025.
+//
+
 import SwiftUI
 
-// الشاشة الرئيسية الثانية
 struct SconedMainScreen: View {
     @State private var isPageLocked = false
     @StateObject var viewModel = ViewModel()
-
+    
     var body: some View {
         NavigationStack {
             ZStack {
-                Color.AppPalette.background
+                // الخلفية من الـ Assets
+                Color.appBackground
                     .ignoresSafeArea()
-
-                // العنوان في الأعلى
+                
+                // العنوان
                 VStack {
                     Text("اختر من القائمة")
                         .font(.custom("Rubik-Medium", size: 61))
-                        .foregroundColor(Color.AppPalette.darkBlue)
+                        .foregroundColor(Color.appDarkBlue)
                         .multilineTextAlignment(.center)
                         .padding(.top, 40)
-
+                    
                     Spacer()
                 }
-                .frame(maxWidth: .infinity,
-                       maxHeight: .infinity,
-                       alignment: .top)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .padding(.horizontal, 80)
-
-                // المحتوى الرئيسي
+                
+                // زر المنيو الزجاجي (٣ نقاط) + خياراته
                 VStack {
-                    // زر المنيو
                     HStack {
                         Spacer()
-
+                        
                         Menu {
+                            // خيار إضافة بطاقة
                             Button {
                                 // لاحقاً: افتحي شيت إضافة بطاقة
                             } label: {
                                 Label("إضافة بطاقة", systemImage: "plus")
                             }
-
+                            
+                            // فاصل
                             Divider()
-
+                            
+                            // خيار قفل الصفحة
                             Button {
                                 isPageLocked.toggle()
                             } label: {
@@ -49,28 +56,25 @@ struct SconedMainScreen: View {
                                     systemImage: isPageLocked ? "lock.open" : "lock"
                                 )
                             }
-
+                            
                         } label: {
+                            // شكل زر الـ ٣ نقاط (اللي يفتح المنيو)
                             Image(systemName: "ellipsis")
                                 .rotationEffect(.degrees(180))
                                 .font(.system(size: 16, weight: .bold))
-                                .foregroundColor(Color.AppPalette.darkBlue)
+                                .foregroundColor(Color.appDarkBlue)
                                 .padding(10)
-                                .background(Color.AppPalette.lightBlue)
+                                .background(Color.appLightBlue)
                                 .clipShape(Circle())
                         }
                     }
                     .padding(40)
-
-                    // قائمة الأسماء
-                    NameList(viewModel: viewModel)
-
-                    // الذهاب لقائمة الأفعال
+                    nameList(viewModel: viewModel)
+                    
                     NavigationLink("التالي") {
-                        VerbList(viewModel: viewModel)
+                        verbList(viewModel: viewModel)
                     }
-                    .padding(.top, 20)
-
+                    
                     Spacer()
                 }
                 .padding()
@@ -80,134 +84,121 @@ struct SconedMainScreen: View {
     }
 }
 
-// MARK: - قائمة الأسماء
-
-struct NameList: View {
+struct nameList: View {
     @ObservedObject var viewModel: ViewModel
-
-    let names = ["Noora", "Jana", "Fatima", "Sara"]
-
+        
+    let names = ["Noora", "Jana", "Fatima", "Sara"] // Example list
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-
-            HStack {
-                if let selected = viewModel.selectedName {
-                    BubbleView(text: selected) {
-                        viewModel.selectedName = nil
-                    }
-                } else {
-                    Text("اختر اسم…")
-                        .foregroundColor(.gray)
-                        .padding(.leading, 16)
-                }
-                Spacer()
+        HStack {
+            if let selected = viewModel.selectedName {
+                BubbleView(text: selected)
+            } else {
+                Text("اختر إسم…")
+                    .foregroundColor(.gray)
+                    .padding(.leading, 1060)
             }
-            .padding()
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color("Background"))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.gray.opacity(0.3))
-            )
-
-            ForEach(names, id: \.self) { name in
-                Button {
-                    viewModel.selectedName = name
-                } label: {
-                    Text(name)
-                        .padding()
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .background(Color.AppPalette.lightBlue)
-                        .foregroundColor(.white)
-                        .cornerRadius(10)
-                }
-            }
-        }
-    }
-}
-
-// MARK: - قائمة الأفعال
-
-struct VerbList: View {
-    @ObservedObject var viewModel: ViewModel
-
-    let verbs = ["Eat", "Walk", "Drink"]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-
-            HStack {
-                if let selected = viewModel.selectedName {
-                    BubbleView(text: selected) {
-                        viewModel.selectedName = nil
-                    }
-                } else {
-                    Text("اختر فعل…")
-                        .foregroundColor(.gray)
-                        .padding(.leading, 16)
-                }
-                Spacer()
-            }
-            .padding()
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color("Background"))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(Color.gray.opacity(0.3))
-            )
-
-            ForEach(verbs, id: \.self) { verb in
-                Button {
-                    // مبدئياً نستخدم selectedName كما هو متاح
-                    viewModel.selectedName = verb
-                } label: {
-                    Text(verb)
-                        .padding()
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .background(Color.AppPalette.lightBlue)
-                        .foregroundColor(.white)
-                        .cornerRadius(10)
-                }
-            }
-
             Spacer()
         }
         .padding()
-        .navigationTitle("الأفعال")
-        .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-struct SconedMainHost: View {
-    @StateObject var sentenceViewModel = ViewModel()          // ViewModel حق الجملة
-    @State private var showAddCardSheet = false               // عشان نفتح كارد الإضافة
-    
-    var body: some View {
-        NavigationStack {
-            VStack {
-                // ... محتوى الشاشة ...
-
-                Button("إضافة بطاقة جديدة") {
-                    showAddCardSheet = true
-                }
-                .padding()
-
-                // مثال عرض الجملة المولدة
-                Text(sentenceViewModel.generatedSentence)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color("Background")))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.gray.opacity(0.3)))
+        
+        // List of options
+        ForEach(names, id: \.self) { name in
+            Button {
+                viewModel.selectedName = name
+            } label: {
+                Text(name)
                     .padding()
-            }
-            .sheet(isPresented: $showAddCardSheet) {
-                CardView(
-                    viewModel: RecordVoiceViewModel()
-                )
+                    .padding(.leading, 1060)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.appLightBlue)
+                    .foregroundColor(.white)
+                    .cornerRadius(10)
             }
         }
+        
+        Spacer()
     }
 }
+
+
+struct verbList: View {
+    @ObservedObject var viewModel: ViewModel
+    
+    let verbs = ["Eat", "Walk", "Drink"] // Example list
+    var body: some View {
+        HStack {
+            if let selected = viewModel.selectedName {
+                BubbleView(text: selected)
+            } else {
+                Text("اختر فعل…")
+                    .foregroundColor(.gray)
+                    .padding(.leading, 1060)
+            }
+            Spacer()
+        }
+        .padding()
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color("Background")))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.gray.opacity(0.3)))
+        
+        // List of options
+        ForEach(verbs, id: \.self) { verb in
+            Button {
+                viewModel.selectedName = verb
+            } label: {
+                Text(verb)
+                    .padding()
+                    .padding(.leading, 1060)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.appLightBlue)
+                    .foregroundColor(.white)
+                    .cornerRadius(10)
+            }
+        }
+        
+        Spacer()
+    }
+}
+
+struct nounList: View {
+    @ObservedObject var viewModel: ViewModel
+    
+    let nouns = ["Me", "You", "We, Us"] // Example list
+    var body: some View {
+        HStack {
+            if let selected = viewModel.selectedName {
+                BubbleView(text: selected)
+            } else {
+                Text("اختر ضمير…")
+                    .foregroundColor(.gray)
+                    .padding(.leading, 1060)
+            }
+            Spacer()
+        }
+        .padding()
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color("Background")))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.gray.opacity(0.3)))
+        
+        // List of options
+        ForEach(nouns, id: \.self) { noun in
+            Button {
+                viewModel.selectedName = noun
+            } label: {
+                Text(noun)
+                    .padding()
+                    .padding(.leading, 1060)
+                    .frame(maxWidth: .infinity)
+                    .background(Color.appLightBlue)
+                    .foregroundColor(.white)
+                    .cornerRadius(10)
+            }
+        }
+        
+        Spacer()
+    }
+}
+
 #Preview {
     SconedMainScreen()
 }

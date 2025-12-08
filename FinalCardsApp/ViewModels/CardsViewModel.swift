@@ -1,25 +1,32 @@
 import SwiftUI
 import Combine
+import AVFoundation
 
 final class CardsViewModel: ObservableObject {
-    @Published var cards: [CardData] = []
 
-    init() {
-        // بطاقات جاهزة (زي التفاحة وغيره) لو حابة تبدأي بشي ثابت
-        if let apple = UIImage(named: "apple"),
-           let water = UIImage(named: "water"),
-           let park = UIImage(named: "park"),
-           let toilet = UIImage(named: "toilet") {
-            cards = [
-                CardData(title: "تفاحة", image: apple),
-                CardData(title: "مويه",  image: water),
-                CardData(title: "حديقة", image: park),
-                CardData(title: "حمام",  image: toilet)
-            ]
-        }
-    }
+    @Published var cards: [CardData] = [
+        // هنا الكروت الجاهزة الافتراضية (تفاحة، مويا، ...).
+        // تقدرين تخلينها فاضية وتضيفين لاحقاً من شاشة الإضافة.
+    ]
+
+    private var audioPlayer: AVAudioPlayer?
 
     func addCard(_ card: CardData) {
         cards.append(card)
+    }
+
+    func play(card: CardData) {
+        guard let url = card.audioURL else {
+            print("لا يوجد تسجيل لهذا الكرت")
+            return
+        }
+
+        do {
+            audioPlayer = try AVAudioPlayer(contentsOf: url)
+            audioPlayer?.prepareToPlay()
+            audioPlayer?.play()
+        } catch {
+            print("خطأ في تشغيل الصوت: \(error.localizedDescription)")
+        }
     }
 }

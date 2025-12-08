@@ -1,8 +1,3 @@
-//
-//   RecordVoiceViewModel.swift
-//  FinalCardsApp
-//
-//  Created by reema  on 15/06/1447 AH.
 import SwiftUI
 import Combine
 
@@ -42,17 +37,20 @@ final class RecordVoiceViewModel: ObservableObject {
         if state.isRecording {
             // إيقاف التسجيل
             audioService.stopRecording()
-            state.isRecording = false
+            state.isRecording  = false
             state.hasRecording = true
+            state.recordingURL = audioService.currentFileURL   // 👈 هنا نخزن رابط الملف
+            print("✅ تم حفظ التسجيل في:", state.recordingURL?.absoluteString ?? "nil")
         } else {
-            // طلب الإذن من المستخدم
             audioService.requestPermission { [weak self] granted in
                 guard let self = self else { return }
+
                 if granted {
                     do {
                         try self.audioService.startRecording()
-                        self.state.isRecording = true
-                        self.state.hasRecording = true
+                        self.state.isRecording  = true
+                        self.state.hasRecording = false
+                        self.state.recordingURL = nil
                     } catch {
                         print("Error: Failed to start recording →", error)
                     }
@@ -63,8 +61,7 @@ final class RecordVoiceViewModel: ObservableObject {
         }
     }
 
-
-    // MARK: - Playback
+    // MARK: - Playback (من داخل شاشة الإضافة)
     private func handlePlayTapped() {
         guard state.hasRecording else { return }
 
@@ -83,30 +80,28 @@ final class RecordVoiceViewModel: ObservableObject {
         }
     }
 
-
     // MARK: - Delete Recording
     private func handleDeleteTapped() {
         audioService.deleteRecording()
-        state.isRecording = false
-        state.isPlaying = false
-        state.hasRecording = false
+        state.isRecording   = false
+        state.isPlaying     = false
+        state.hasRecording  = false
+        state.recordingURL  = nil
         state.selectedImage = nil
-        state.cardName = ""
+        state.cardName      = ""
     }
 
-
-    // MARK: - Save Card
+    // MARK: - Save Card (للطباعة فقط)
     private func handleSaveTapped() {
         print("🎉 Saved card:")
         print("Name:", state.cardName)
         print("Has recording:", state.hasRecording)
+        print("Recording URL:", state.recordingURL?.absoluteString ?? "nil")
         print("Has image:", state.selectedImage != nil)
     }
-
 
     // MARK: - Cancel
     private func handleCancelTapped() {
         state = RecordVoiceState()
     }
 }
-

@@ -6,8 +6,8 @@ struct AddpageMainScreen: View {
 
     var body: some View {
         ZStack {
-            // الخلفية من الـ Assets
-            Color.background
+            // 🔥 خلفية بيضاء تغطي الشاشة بالكامل (تلغي لون البيج حق النظام)
+            Color.white
                 .ignoresSafeArea()
             
             // العنوان
@@ -36,7 +36,6 @@ struct AddpageMainScreen: View {
                             Label("إضافة بطاقة", systemImage: "plus")
                         }
                         
-                        // فاصل
                         Divider()
                         
                         // خيار قفل الصفحة
@@ -50,7 +49,6 @@ struct AddpageMainScreen: View {
                         }
                         
                     } label: {
-                        // شكل زر الـ ٣ نقاط (اللي يفتح المنيو)
                         Image(systemName: "ellipsis")
                             .rotationEffect(.degrees(180))
                             .font(.system(size: 16, weight: .bold))
